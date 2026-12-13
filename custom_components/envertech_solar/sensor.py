@@ -10,7 +10,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -27,6 +27,8 @@ from .const import DOMAIN, MANUFACTURER
 _LOGGER = logging.getLogger(__name__)
 
 API_URL = "https://www.envertecportal.com/ApiStations/getStationInfo"
+PANEL_POWER_URL = "https://www.envertecportal.com/ApiStations/GetStationPanelsPower2022"
+PANEL_ENERGY_URL = "https://www.envertecportal.com/ApiStations/GetStationPanelEToday2022"
 
 # Order matters: longer units must be checked before their shorter variants.
 UNITS = (
@@ -88,6 +90,45 @@ async def fetch_data(session: aiohttp.ClientSession, station_id: str):
     return payload
 
 
+async def _post_panel_api(session: aiohttp.ClientSession, url: str, form: dict) -> dict:
+    """POST to a per-panel portal endpoint and return its Data object."""
+    async with asyncio.timeout(10), session.post(url, data=form) as response:
+        response.raise_for_status()
+        payload = await response.json()
+
+    return (payload or {}).get("Data") or {}
+
+
+def _latest_sample(series) -> dict | None:
+    """Return the newest {"T": time, "D": value} sample of a panel series."""
+    samples = (series or {}).get("InvData") or []
+    return samples[-1] if samples else None
+
+
+async def fetch_panel_data(session: aiohttp.ClientSession, station_id: str) -> dict:
+    """Fetch per-panel power and energy, keyed by panel serial number."""
+    form = {
+        "stationId": station_id,
+        "gatewaysn": "",
+        "date": dt_util.now().strftime("%Y-%m-%d"),
+    }
+    power = (await _post_panel_api(session, PANEL_POWER_URL, form)).get("InvData") or {}
+    energy = (await _post_panel_api(session, PANEL_ENERGY_URL, form)).get("InvData") or {}
+
+    panels = {}
+    for sn in {**power, **energy}:
+        # The portal reports in 5-minute steps; no sample yet today means 0.
+        power_sample = _latest_sample(power.get(sn))
+        energy_sample = _latest_sample(energy.get(sn))
+        panels[sn] = {
+            "power": float(power_sample["D"]) if power_sample else 0.0,
+            "power_time": power_sample["T"] if power_sample else None,
+            "energy_today": float(energy_sample["D"]) if energy_sample else 0.0,
+        }
+
+    return panels
+
+
 class EnvertechDataUpdateCoordinator(DataUpdateCoordinator):
     """Coordinate Envertech Solar data updates."""
 
@@ -103,9 +144,18 @@ class EnvertechDataUpdateCoordinator(DataUpdateCoordinator):
 
     async def _async_update_data(self):
         try:
-            return await fetch_data(self._session, self.station_id)
+            data = await fetch_data(self._session, self.station_id)
         except (aiohttp.ClientError, TimeoutError, ValueError) as err:
             raise UpdateFailed(f"Error fetching Envertech data: {err}") from err
+
+        # Panel data is optional: a failure here must not break station sensors.
+        try:
+            data["Panels"] = await fetch_panel_data(self._session, self.station_id)
+        except (aiohttp.ClientError, TimeoutError, ValueError, KeyError, TypeError) as err:
+            _LOGGER.warning("Error fetching Envertech panel data: %s", err)
+            data["Panels"] = None
+
+        return data
 
 
 async def async_setup_entry(
@@ -138,6 +188,26 @@ async def async_setup_entry(
     entities.append(EnvertechPeakTodaySensor(coordinator, station_id))
 
     async_add_entities(entities)
+
+    known_panels: set[str] = set()
+
+    @callback
+    def _add_new_panels():
+        """Add sensors for panels not seen before."""
+        panels = (coordinator.data or {}).get("Panels") or {}
+        new_panels = [sn for sn in panels if sn not in known_panels]
+        if not new_panels:
+            return
+
+        known_panels.update(new_panels)
+        async_add_entities(
+            sensor_cls(coordinator, station_id, sn)
+            for sn in new_panels
+            for sensor_cls in (EnvertechPanelPowerSensor, EnvertechPanelEnergySensor)
+        )
+
+    _add_new_panels()
+    entry.async_on_unload(coordinator.async_add_listener(_add_new_panels))
 
 
 class EnvertechSensor(CoordinatorEntity, SensorEntity):
@@ -332,3 +402,80 @@ class EnvertechPeakTodaySensor(CoordinatorEntity, RestoreEntity, SensorEntity):
 
         await super().async_added_to_hass()
         self._update_peak_from_coordinator()
+
+
+class EnvertechPanelSensor(CoordinatorEntity, SensorEntity):
+    """Base class for a per-panel (microinverter) sensor."""
+
+    panel_key: str
+
+    def __init__(self, coordinator, station_id, sn):
+        super().__init__(coordinator)
+
+        self.station_id = station_id
+        self.sn = sn
+
+    @property
+    def unique_id(self):
+        return f"{DOMAIN}_panel_{self.sn}_{self.panel_key}_{self.station_id}"
+
+    @property
+    def device_info(self) -> DeviceInfo:
+        return DeviceInfo(
+            identifiers={(DOMAIN, f"{self.station_id}_{self.sn}")},
+            name=f"Envertech Panel {self.sn}",
+            manufacturer=MANUFACTURER,
+            model="Microinverter",
+            serial_number=self.sn,
+            via_device=(DOMAIN, self.station_id),
+        )
+
+    @property
+    def _panel(self) -> dict | None:
+        panels = (self.coordinator.data or {}).get("Panels") or {}
+        return panels.get(self.sn)
+
+    @property
+    def available(self) -> bool:
+        return super().available and self._panel is not None
+
+    @property
+    def native_value(self):
+        panel = self._panel
+        return panel.get(self.panel_key) if panel else None
+
+
+class EnvertechPanelPowerSensor(EnvertechPanelSensor):
+    """Latest power reported for a single panel."""
+
+    panel_key = "power"
+    _attr_native_unit_of_measurement = "W"
+    _attr_device_class = SensorDeviceClass.POWER
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_icon = "mdi:solar-panel"
+
+    def __init__(self, coordinator, station_id, sn):
+        super().__init__(coordinator, station_id, sn)
+        self._attr_name = f"Panel {self.sn} Power"
+
+    @property
+    def extra_state_attributes(self):
+        panel = self._panel or {}
+        return {
+            "serial_number": self.sn,
+            "sample_time": panel.get("power_time"),
+        }
+
+
+class EnvertechPanelEnergySensor(EnvertechPanelSensor):
+    """Energy generated today by a single panel."""
+
+    panel_key = "energy_today"
+    _attr_native_unit_of_measurement = "kWh"
+    _attr_device_class = SensorDeviceClass.ENERGY
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+    _attr_icon = "mdi:solar-panel"
+
+    def __init__(self, coordinator, station_id, sn):
+        super().__init__(coordinator, station_id, sn)
+        self._attr_name = f"Panel {self.sn} Daily Energy"
