@@ -1,48 +1,44 @@
 <p align="center">
-  <img src="custom_components/envertech_solar/brand/logo.png" alt="Envertech Solar" width="180">
-</p>
-
-<h1 align="center">Envertech Solar for Home Assistant</h1>
-
-<p align="center">
-  <strong>Solar yield, power output and station information straight from the Envertech Solar Portal.</strong>
-</p>
-
-<p align="center">
-  <a href="https://github.com/JImmyB0nes/envertech_solar/releases"><img src="https://img.shields.io/github/v/release/JImmyB0nes/envertech_solar?style=flat&logo=github" alt="Latest release"></a>
-  <a href="https://github.com/JImmyB0nes/envertech_solar/stargazers"><img src="https://img.shields.io/github/stars/JImmyB0nes/envertech_solar?style=flat&logo=github" alt="GitHub Stars"></a>
-  <a href="https://jimmybones.de/scripts/envertech-cloud"><img src="https://img.shields.io/badge/Forgejo-Mirror-blue?style=flat&logo=gitea&logoColor=white" alt="Forgejo Mirror"></a>
-  <a href="https://www.hacs.xyz/"><img src="https://img.shields.io/badge/HACS-Default-41BDF5?logo=homeassistant&logoColor=white" alt="HACS"></a>
-  <img src="https://komarev.com/ghpvc/?username=JImmyB0nes&repo=envertech_solar&label=README%20views&color=007ec6&style=flat" alt="README views">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="MIT License"></a>
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JImmyB0nes/envertech_solar/main/docs/brand/banner-narrow-dark.svg">
+    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/JImmyB0nes/envertech_solar/main/docs/brand/banner-narrow-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JImmyB0nes/envertech_solar/main/docs/brand/banner-dark.svg">
+    <img src="https://raw.githubusercontent.com/JImmyB0nes/envertech_solar/main/docs/brand/banner-light.svg" alt="Envertech Solar. Live power, yield, income and CO₂ savings from the Envertech portal in Home Assistant." width="100%">
+  </picture>
 </p>
 
 <p align="center">
-  <a href="https://github.com/JImmyB0nes/envertech_solar/releases/latest/download/envertech_solar.zip"><img src="https://img.shields.io/github/downloads/JImmyB0nes/envertech_solar/total?label=release%20downloads&labelColor=555&color=%2384b91e&cacheSeconds=3600" alt="Downloads"></a>
-  <a href="https://git.jimmybones.de/jimmybones/envertech_solar"><img src="https://img.shields.io/badge/FORGEJO%20MIRROR-OPEN-555?style=flat-square&logo=gitea&logoColor=white" alt="Forgejo Mirror"></a>
+  <a href="https://github.com/JImmyB0nes/envertech_solar/releases/latest"><img src="https://img.shields.io/github/v/release/JImmyB0nes/envertech_solar?style=flat-square&labelColor=2b2e36&color=ff6a33&label=release" alt="Latest release"></a>
+  <a href="https://github.com/JImmyB0nes/envertech_solar/releases"><img src="https://img.shields.io/github/downloads/JImmyB0nes/envertech_solar/total?style=flat-square&labelColor=2b2e36&color=ff6a33&label=downloads" alt="Release downloads"></a>
+  <img src="https://img.shields.io/badge/Home%20Assistant-integration-ff6a33?style=flat-square&labelColor=2b2e36&logo=homeassistant&logoColor=white" alt="Home Assistant: integration">
+  <a href="https://www.hacs.xyz/"><img src="https://img.shields.io/badge/HACS-default-ff6a33?style=flat-square&labelColor=2b2e36" alt="HACS: default"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-ff6a33?style=flat-square&labelColor=2b2e36" alt="license: MIT"></a>
+  <a href="https://git.jimmybones.de/jimmybones/envertech_solar"><img src="https://img.shields.io/badge/mirror-Forgejo-ff6a33?style=flat-square&labelColor=2b2e36&logo=forgejo&logoColor=white" alt="mirror: Forgejo"></a>
+  <img src="https://komarev.com/ghpvc/?username=JImmyB0nes&repo=envertech_solar&label=views&color=ff6a33&style=flat-square" alt="README views">
 </p>
 
 <p align="center">
-  <a href="#-installation">Installation</a> ·
-  <a href="#-setup">Setup</a> ·
-  <a href="#-sensors">Sensors</a> ·
-  <a href="#-help--faq">Help &amp; FAQ</a>
+  <a href="#highlights">Highlights</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#setup">Setup</a> ·
+  <a href="#sensors">Sensors</a> ·
+  <a href="#help--faq">Help & FAQ</a>
 </p>
 
 > **Envertech Solar** connects Home Assistant to the [Envertech Solar Portal](https://www.envertecportal.com/). Enter your station ID once and keep an eye on power, yield and station information.
 
-## ✨ Highlights
+## Highlights
 
-- ☀️ **Live solar power** in real time
-- 🔋 **Daily, monthly, yearly and total yield**
-- ⚡ **Daily peak power** and **all-time peak power**
-- 💶 **Feed-in income** and **CO₂ savings**, if configured in the portal
-- 🔁 **Adjustable polling interval** directly in Home Assistant
-- 🌍 Interface available in English, German, Dutch, Portuguese, Polish, Russian and Chinese
-- 🧩 Installable via **HACS**
-- 🔌 Built for Envertech ECO-/SE inverters, e.g. 2000SE
+- **Live solar power** in real time
+- **Daily, monthly, yearly and total yield**
+- **Daily peak power** and **all-time peak power**
+- **Feed-in income** and **CO₂ savings**, if configured in the portal
+- **Adjustable polling interval** directly in Home Assistant
+- Interface available in English, German, Dutch, Portuguese, Polish, Russian and Chinese
+- Installable via **HACS**
+- Built for Envertech ECO-/SE inverters, e.g. 2000SE
 
-## 📦 Installation
+## Installation
 
 ### HACS · recommended
 
@@ -62,7 +58,7 @@
 2. Copy `custom_components/envertech_solar` into `config/custom_components/` of your Home Assistant installation.
 3. Restart Home Assistant and set up the integration as described above.
 
-## ⚙️ Setup
+## Setup
 
 The integration requires the **station ID** of your system. After setup, you can adjust the polling interval under **⚙️ Configure** (default: 30 seconds; allowed: 10–3,600 seconds).
 
@@ -82,7 +78,7 @@ https://www.envertecportal.com/terminal/systemhistory/03GFF6E15154525DA16901EC7A
 
 </details>
 
-## 📊 Sensors
+## Sensors
 
 | Icon | Sensor | Portal value | Unit | Description |
 | :--: | --- | --- | :--: | --- |
@@ -101,7 +97,7 @@ https://www.envertecportal.com/terminal/systemhistory/03GFF6E15154525DA16901EC7A
 
 The energy sensors are especially useful for history charts and the Home Assistant energy dashboard.
 
-## 🖼️ Example
+## Example
 
 <img width="484" alt="Example Envertech Solar dashboard in Home Assistant" src="https://github.com/user-attachments/assets/4d6787c6-ac72-4726-8753-f7537e0836e3" />
 
@@ -111,7 +107,7 @@ For a clean layout, these cards work well:
 - **Entities cards** for daily, monthly and yearly energy
 - **Grid or vertical-stack cards** for a compact station overview
 
-## ❓ Help & FAQ
+## Help & FAQ
 
 **The integration does not show up in HACS.**  
 Refresh HACS and search for **Envertech Solar** again. The repository must be publicly accessible.
@@ -125,17 +121,20 @@ Check that the inverter is online and the Envertech Solar Portal is delivering d
 **Values update too slowly or too quickly.**  
 Adjust the polling interval under **Settings → Devices & Services → Envertech Solar → ⚙️ Configure**.
 
-## 🤝 Contributing
+## Contributing
 
 Bug reports and suggestions are welcome:
 
-- 🐛 [Open an issue](https://github.com/JImmyB0nes/envertech_solar/issues)
-- 🔀 [Open a pull request](https://github.com/JImmyB0nes/envertech_solar/pulls)
-- ⭐ Star the repository if it helps you
+- [Open an issue](https://github.com/JImmyB0nes/envertech_solar/issues)
+- [Open a pull request](https://github.com/JImmyB0nes/envertech_solar/pulls)
+- Star the repository if it helps you
 
-## 🙏 Credits & License
+## License
 
-Created with ☀️ by **JimmyBones**  
-🌐 [JimmyBones.de](https://www.jimmybones.de)
+Released under the [MIT License](LICENSE).
 
-Published under the [MIT License](LICENSE).
+---
+
+<p align="center">
+  <sub><a href="https://jimmybones.de">jimmybones.de</a> · <a href="https://github.com/JImmyB0nes">More projects by JImmyB0nes</a></sub>
+</p>
